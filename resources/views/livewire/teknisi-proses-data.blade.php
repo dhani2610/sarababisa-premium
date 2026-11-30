@@ -445,6 +445,10 @@
                                             <div id="diskon_info" class="text-xs text-indigo-600 mt-1 hidden">
                                                 Potongan: <span id="diskon_nominal_text">Rp. 0</span>
                                             </div>
+                                            <div class="mt-2">
+                                                <label class="block text-sm font-medium mb-1" for="total_setelah_diskon">Total Setelah Diskon</label>
+                                                <input class="form-input w-full px-2 py-1 bg-slate-100 font-bold text-slate-800" type="text" id="total_setelah_diskon" readonly value="Rp. 0" />
+                                            </div>
                                         </div>
                                         <div x-data="{ caraPembayaran: 'Tunai' }">
                                             <label class="block text-sm font-medium mb-1" for="cara_pembayaran">Cara Pembayaran</label>
@@ -930,7 +934,11 @@
                 }
 
                 $('#diskon').val(nominalDiskon);
+                let totalSetelahDiskon = Math.max(biaya - nominalDiskon, 0);
+                $('#total_setelah_diskon').val('Rp. ' + totalSetelahDiskon.toLocaleString('id-ID'));
             }
+
+            calculateDiskonTeknisi();
 
             $('#tipe_diskon').on('change', function () {
                 $('#nilai_diskon').val('0');

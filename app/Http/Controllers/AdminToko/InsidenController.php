@@ -99,7 +99,8 @@ class InsidenController extends Controller
         $melebihiLimit = max(0, $price - $ditanggungPenuhToko);
         $biayaTeknisi = round($melebihiLimit * ($persenKaryawan / 100));
         $biayaToko = $price - $biayaTeknisi;
-        $persenTeknisi = $price > 0 ? round(($biayaTeknisi / $price) * 100, 2) : 0;
+        // Persentase beban teknisi
+        $persenTeknisi = $biayaTeknisi > 0 ? $persenKaryawan : 0;
 
         // Transaction create
         Incident::create([
@@ -175,7 +176,8 @@ class InsidenController extends Controller
         $melebihiLimit = max(0, $price - $ditanggungPenuhToko);
         $biayaTeknisi = round($melebihiLimit * ($persenKaryawan / 100));
         $biayaToko = $price - $biayaTeknisi;
-        $persenTeknisi = $price > 0 ? round(($biayaTeknisi / $price) * 100, 2) : 0;
+        // Persentase beban teknisi
+        $persenTeknisi = $biayaTeknisi > 0 ? $persenKaryawan : 0;
 
         $item->update([
             'name' => $request->name,

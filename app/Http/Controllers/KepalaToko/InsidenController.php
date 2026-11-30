@@ -174,8 +174,8 @@ class InsidenController extends Controller
         // Sisa biaya ditanggung oleh toko
         $biayaToko = $price - $biayaTeknisi;
 
-        // Persentase beban teknisi riil
-        $persenTeknisi = $price > 0 ? round(($biayaTeknisi / $price) * 100, 2) : 0;
+        // Persentase beban teknisi
+        $persenTeknisi = $biayaTeknisi > 0 ? $persenKaryawan : 0;
 
         // Transaction create
         Incident::create([
@@ -262,8 +262,8 @@ class InsidenController extends Controller
         // Sisa biaya ditanggung oleh toko
         $biayaToko = $price - $biayaTeknisi;
 
-        // Persentase beban teknisi riil
-        $persenTeknisi = $price > 0 ? round(($biayaTeknisi / $price) * 100, 2) : 0;
+        // Persentase beban teknisi
+        $persenTeknisi = $biayaTeknisi > 0 ? $persenKaryawan : 0;
 
         $item->update([
             'name' => $request->name,

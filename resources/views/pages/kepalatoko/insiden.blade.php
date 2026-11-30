@@ -172,7 +172,10 @@
                     { data: 'name', name: 'name' },
                     { data: 'price', name: 'price' },
                     { data: 'worker_name', name: 'worker.name' },
-                    { data: 'persen_teknisi', name: 'persen_teknisi', render: function(data){ return data + '%'; } },
+                    { data: 'persen_teknisi', name: 'persen_teknisi', render: function(data){ 
+                        var val = parseFloat(data) || 0;
+                        return (val % 1 === 0 ? parseInt(val) : val) + '%'; 
+                    } },
                     { data: 'biaya_teknisi', name: 'biaya_teknisi' },
                     { data: 'biaya_toko', name: 'biaya_toko' },
                     { data: 'aksi', name: 'aksi', orderable: false, searchable: false },

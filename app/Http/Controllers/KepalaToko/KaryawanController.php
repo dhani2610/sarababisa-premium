@@ -596,29 +596,82 @@ class KaryawanController extends Controller
                 0 => 'Minggu',
             ];
 
-            $pStart = Carbon::parse($start_date);
-            $pEnd = Carbon::parse($end_date);
+            $pStart = Carbon::parse($start_date)->startOfDay();
+            $pEnd = Carbon::parse($end_date)->endOfDay();
             $today = Carbon::today();
             $checkEnd = $pEnd->greaterThan($today) ? $today : $pEnd;
 
-            for ($currDate = $pStart->copy(); $currDate->lte($checkEnd); $currDate->addDay()) {
-                $dayName = $dayMap[$currDate->dayOfWeek] ?? '';
-                if (in_array($dayName, $hariWajib)) {
-                    $dateStr = $currDate->format('Y-m-d');
-                    
-                    // Cek apakah ada absensi di tanggal ini
-                    $hasAttendance = Attendance::where('user_id', $user->id)
-                        ->whereDate('tanggal', $dateStr)
-                        ->exists();
+            // KONDISI 1: Tanggal mulai kerja (bulankerja)
+            // Karyawan hanya wajib absen sejak tanggal mulai kerja, bukan dari awal bulan
+            $tglMasuk = null;
+            if (!empty($items->bulankerja)) {
+                $tglMasuk = Carbon::parse($items->bulankerja)->startOfDay();
+            } elseif (!empty($user->bulankerja)) {
+                $tglMasuk = Carbon::parse($user->bulankerja)->startOfDay();
+            } elseif (!empty($items->created_at)) {
+                $tglMasuk = Carbon::parse($items->created_at)->startOfDay();
+            }
 
-                    // Cek apakah ada izin/sakit/cuti/alfa yang disetujui (agar tidak dobel potongan)
-                    $hasIzin = Izin::where('user_id', $user->id)
-                        ->where('status', 1)
-                        ->whereDate('tanggal', $dateStr)
-                        ->exists();
+            if ($tglMasuk && $tglMasuk->gt($pStart)) {
+                $pStart = $tglMasuk->copy();
+            }
 
-                    if (!$hasAttendance && !$hasIzin) {
-                        $jumlah_hari_tidak_absen++;
+            // KONDISI 2: Tanggal keluar / nonaktif (deleted_at)
+            $tglKeluar = null;
+            if (!empty($items->deleted_at)) {
+                $tglKeluar = Carbon::parse($items->deleted_at)->startOfDay();
+            } elseif (!empty($user->deleted_at)) {
+                $tglKeluar = Carbon::parse($user->deleted_at)->startOfDay();
+            }
+
+            if ($tglKeluar && $tglKeluar->lt($checkEnd)) {
+                $checkEnd = $tglKeluar->copy();
+            }
+
+            // Pengecekan hanya jika tanggal mulai kerja <= batas akhir periode pengecekan
+            if ($pStart->lte($checkEnd)) {
+                for ($currDate = $pStart->copy(); $currDate->lte($checkEnd); $currDate->addDay()) {
+                    $dayName = $dayMap[$currDate->dayOfWeek] ?? '';
+                    if (in_array($dayName, $hariWajib)) {
+                        $dateStr = $currDate->format('Y-m-d');
+                        
+                        // Cek apakah ada absensi di tanggal ini
+                        $hasAttendance = Attendance::where('user_id', $user->id)
+                            ->whereDate('tanggal', $dateStr)
+                            ->exists();
+
+                        // Cek apakah ada izin/sakit/cuti/alfa yang disetujui (agar tidak dobel potongan)
+                        $hasIzin = Izin::where('user_id', $user->id)
+                            ->where('status', 1)
+                            ->whereDate('tanggal', $dateStr)
+                            ->exists();
+
+                        // KONDISI 3: Hari Ini (Today)
+                        // Jika hari ini belum berakhir dan karyawan belum absen, jangan hitung tidak absen jika jam shift belum lewat
+                        if ($currDate->isToday() && !$hasAttendance) {
+                            $jamPulangShift = null;
+                            if (!empty($shift->jam_pulang)) {
+                                $jpArr = is_array($shift->jam_pulang) ? $shift->jam_pulang : json_decode($shift->jam_pulang, true);
+                                if (!empty($jpArr) && is_array($jpArr)) {
+                                    $jamPulangShift = end($jpArr);
+                                } elseif (is_string($shift->jam_pulang)) {
+                                    $jamPulangShift = $shift->jam_pulang;
+                                }
+                            }
+
+                            if ($jamPulangShift) {
+                                $waktuPulangHariIni = Carbon::parse($dateStr . ' ' . $jamPulangShift);
+                                if (Carbon::now()->lt($waktuPulangHariIni)) {
+                                    continue; // Shift hari ini belum berakhir
+                                }
+                            } else {
+                                continue; // Hari ini masih berjalan
+                            }
+                        }
+
+                        if (!$hasAttendance && !$hasIzin) {
+                            $jumlah_hari_tidak_absen++;
+                        }
                     }
                 }
             }

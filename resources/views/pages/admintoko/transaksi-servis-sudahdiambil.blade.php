@@ -152,6 +152,10 @@
                                         <div id="diskon_info" class="text-xs text-indigo-600 mt-1 {{ ($item->tipe_diskon ?? '') === 'persen' ? '' : 'hidden' }}">
                                             Potongan: <span id="diskon_nominal_text">Rp. {{ number_format((float)($item->diskon ?? 0), 0, ',', '.') }}</span>
                                         </div>
+                                        <div class="mt-2">
+                                            <label class="block text-sm font-medium mb-1" for="total_setelah_diskon">Total Setelah Diskon</label>
+                                            <input class="form-input w-full px-2 py-1 bg-slate-100 font-bold text-slate-800" type="text" id="total_setelah_diskon" readonly value="Rp. 0" />
+                                        </div>
                                     </div>
                                 @endif
                                 @if ($item->kondisi_servis != 'Sudah jadi')
@@ -408,6 +412,8 @@ $(document).ready(function () {
         }
 
         $('#diskon').val(nominalDiskon);
+        let totalSetelahDiskon = Math.max(totalBiaya - nominalDiskon, 0);
+        $('#total_setelah_diskon').val('Rp. ' + totalSetelahDiskon.toLocaleString('id-ID'));
         return nominalDiskon;
     }
 
