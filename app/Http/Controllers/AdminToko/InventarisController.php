@@ -47,6 +47,10 @@ class InventarisController extends Controller
      */
     public function store(InventoryRequest $request)
     {
+        $request->merge([
+            'price' => str_replace('.', '', $request->price),
+        ]);
+
         $masa_penggantian = Carbon::now();
         $expired = $masa_penggantian->addDays(
             $request->masa_penggantian
@@ -55,10 +59,12 @@ class InventarisController extends Controller
         // Transaction create
         Inventory::create([
             'name' => $request->name,
+            'code' => $request->code,
             'price' => $request->price,
             'supplier' => $request->supplier,
             'masa_penggantian' => $expired,
             'created_at' => $request->created_at,
+            'cabang_id' => getCabangId(),
         ]);
 
         return redirect()->route('admin-inventaris.index');
@@ -103,10 +109,15 @@ class InventarisController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $request->merge([
+            'price' => str_replace('.', '', $request->price),
+        ]);
+
         $item = Inventory::findOrFail($id);
         // Transaction update
         $item->update([
             'name' => $request->name,
+            'code' => $request->code,
             'price' => $request->price,
             'supplier' => $request->supplier,
             'created_at' => $request->created_at,

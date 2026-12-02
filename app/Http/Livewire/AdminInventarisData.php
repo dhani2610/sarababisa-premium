@@ -32,7 +32,12 @@ class AdminInventarisData extends Component
             'inventories_count' => $inventories_count,
             'inventories' => $this->search === null ?
                 Inventory::where('cabang_id',getCabangId())->latest()->paginate($this->paginate) :
-                Inventory::where('cabang_id',getCabangId())->latest()->where('name', 'like', '%' . $this->search . '%')->paginate($this->paginate)
+                Inventory::where('cabang_id',getCabangId())->latest()
+                    ->where(function ($q) {
+                        $q->where('name', 'like', '%' . $this->search . '%')
+                          ->orWhere('code', 'like', '%' . $this->search . '%');
+                    })
+                    ->paginate($this->paginate)
         ]);
     }
 }

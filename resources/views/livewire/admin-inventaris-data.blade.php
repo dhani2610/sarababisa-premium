@@ -76,6 +76,10 @@
                                         <input id="name" name="name" class="form-input w-full px-2 py-1" type="text" required />
                                     </div>
                                     <div>
+                                        <label class="block text-sm font-medium mb-1" for="code">Kode Inventaris <span class="text-rose-500">*</span></label>
+                                        <input id="code" name="code" class="form-input w-full px-2 py-1" type="text" required />
+                                    </div>
+                                    <div>
                                         <label class="block text-sm font-medium mb-1" for="price">Harga<span class="text-rose-500">*</span></label>
                                         <div class="relative">
                                             <input id="price" name="price" class="form-input w-full pl-10 px-2 py-1" type="number" required/>
@@ -208,6 +212,9 @@
                                 <div class="font-semibold text-left">Nama Barang</div>
                             </th>
                             <th class="px-2 first:pl-5 last:pr-5 py-3 whitespace-nowrap">
+                                <div class="font-semibold text-left">Kode Inventaris</div>
+                            </th>
+                            <th class="px-2 first:pl-5 last:pr-5 py-3 whitespace-nowrap">
                                 <div class="font-semibold text-left">Harga</div>
                             </th>
                             <th class="px-2 first:pl-5 last:pr-5 py-3 whitespace-nowrap">
@@ -245,6 +252,9 @@
                                 </td>
                                 <td class="px-2 first:pl-5 last:pr-5 py-3 whitespace-nowrap">
                                     <div class="font-medium">{{ $item->name }}</div>
+                                </td>
+                                <td class="px-2 first:pl-5 last:pr-5 py-3 whitespace-nowrap">
+                                    <div class="font-medium">{{ $item->code }}</div>
                                 </td>
                                 <td class="px-2 first:pl-5 last:pr-5 py-3 whitespace-nowrap">
                                     <div class="font-medium">Rp. {{ number_format($item->price) }}</div>
