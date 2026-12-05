@@ -17,7 +17,7 @@ class KasbonController extends Controller
      */
     public function index()
     {
-        $workers = Worker::where('cabang_id',getCabangId())->get();
+        $workers = Worker::forActiveCabang();
         $debts = Debt::where('cabang_id',getCabangId())->get();
         return view('pages/admintoko/kasbon/index', compact('workers', 'debts'));
     }
@@ -73,7 +73,7 @@ class KasbonController extends Controller
     public function edit($id)
     {
         $item = Debt::where('cabang_id',getCabangId())->with('worker')->findOrFail($id);
-        $workers = Worker::where('cabang_id',getCabangId())->all();
+        $workers = Worker::forActiveCabang();
 
         return view('pages.admintoko.kasbon.edit', [
             'item' => $item,

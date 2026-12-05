@@ -37,6 +37,57 @@ class Worker extends Model
             ?? User::where('name', $this->name)->first();
     }
 
+    /**
+     * Ambil daftar worker aktif untuk cabang tertentu, termasuk karyawan yang ditugaskan via user_cabang.
+     */
+    public static function forActiveCabang($cabangId = null, $jabatanLike = null)
+    {
+        $cabangId = $cabangId ?? getCabangId();
+        $assignedUserWorkerIds = User::whereHas('cabangs', function ($cb) use ($cabangId) {
+            $cb->where('cabangs.id', $cabangId);
+        })->whereNotNull('workers_id')->pluck('workers_id')->toArray();
+
+        $query = self::where(function ($q) use ($cabangId, $assignedUserWorkerIds) {
+            $q->where('cabang_id', $cabangId);
+            if (!empty($assignedUserWorkerIds)) {
+                $q->orWhereIn('id', $assignedUserWorkerIds);
+            }
+        });
+
+        if ($jabatanLike !== null) {
+            $query->where('jabatan', 'like', '%' . $jabatanLike . '%');
+        }
+
+        return $query->get();
+    }
+
+    /**
+     * Kumpulkan semua ID worker aktif yang merepresentasikan karyawan yang sama lintas cabang penugasan.
+     */
+    public function getRelatedWorkerIds(?array $assignedCabangIds = null): array
+    {
+        $ids = [$this->id];
+        $user = $this->user_account;
+
+        if ($user) {
+            if (!empty($user->workers_id)) {
+                $ids[] = (int) $user->workers_id;
+            }
+            if (empty($assignedCabangIds)) {
+                $assignedCabangIds = $user->assigned_cabang_ids ?: [$this->cabang_id];
+            }
+        } elseif (empty($assignedCabangIds)) {
+            $assignedCabangIds = [$this->cabang_id];
+        }
+
+        $sameNameIds = self::where('name', $this->name)
+            ->whereIn('cabang_id', $assignedCabangIds)
+            ->pluck('id')
+            ->toArray();
+
+        return array_values(array_unique(array_filter(array_merge($ids, $sameNameIds))));
+    }
+
     // one to many
     public function salary()
     {

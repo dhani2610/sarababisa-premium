@@ -29,7 +29,7 @@ class AdminKasbonData extends Component
 
     public function render()
     {
-        $workers = Worker::where('cabang_id',getCabangId())->get();
+        $workers = Worker::forActiveCabang();
         $debts_count = Debt::where('cabang_id',getCabangId())->get()->count();
         return view('livewire.admin-kasbon-data', [
             'workers' => $workers,

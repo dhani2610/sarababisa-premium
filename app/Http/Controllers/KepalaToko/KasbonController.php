@@ -211,7 +211,7 @@ class KasbonController extends Controller
     public function edit($id)
     {
         $item = Debt::where('cabang_id',getCabangId())->with('worker')->findOrFail($id);
-        $workers = Worker::where('cabang_id',getCabangId())->get();
+        $workers = Worker::forActiveCabang();
 
         return view('pages.kepalatoko.kasbon.edit', [
             'item' => $item,

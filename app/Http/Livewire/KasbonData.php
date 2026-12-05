@@ -29,13 +29,7 @@ class KasbonData extends Component
     public function render()
     {
         $activeCabangId = getCabangId();
-        $assignedUserWorkerIds = \App\Models\User::whereHas('cabangs', function($cb) use ($activeCabangId) {
-            $cb->where('cabangs.id', $activeCabangId);
-        })->whereNotNull('workers_id')->pluck('workers_id')->toArray();
-
-        $workers = Worker::where('cabang_id', $activeCabangId)
-            ->orWhereIn('id', $assignedUserWorkerIds)
-            ->get();
+        $workers = Worker::forActiveCabang($activeCabangId);
 
         $debts_count = Debt::where('cabang_id', $activeCabangId)->get()->count();
         return view('livewire.kasbon-data', [

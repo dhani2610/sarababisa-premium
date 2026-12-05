@@ -51,16 +51,47 @@ class KaryawanController extends Controller
 
         // 2. Ambil semua worker aktif di cabang ini
         if (auth()->user()->role == 'Kepala Toko') {
-            $workers = Worker::with(['user', 'debt', 'incident'])
+            $workers = Worker::with(['user'])
                 ->where('cabang_id', getCabangId())
-                // ->where('id',33)
                 ->get();
         }else{
-            $workers = Worker::with(['user', 'debt', 'incident'])
+            $workers = Worker::with(['user'])
                 ->where('cabang_id', getCabangId())
                 ->where('id',auth()->user()->workers_id)
                 ->get();
         }
+
+        // Pre-fetch related worker IDs (lintas cabang) serta kasbon & insiden tahun terkait
+        $workerMeta = [];
+        $allRelatedIds = [];
+        foreach ($workers as $w) {
+            $u = $w->user_account;
+            $cIds = $u ? ($u->assigned_cabang_ids ?: [$w->cabang_id]) : [$w->cabang_id];
+            $relIds = $w->getRelatedWorkerIds($cIds);
+            $workerMeta[$w->id] = [
+                'user' => $u,
+                'cabang_ids' => $cIds,
+                'related_ids' => $relIds,
+            ];
+            $allRelatedIds = array_merge($allRelatedIds, $relIds);
+        }
+        $allRelatedIds = array_values(array_unique($allRelatedIds));
+
+        $allDebts = !empty($allRelatedIds)
+            ? Debt::whereIn('workers_id', $allRelatedIds)
+                ->where('is_approve', 'Setuju')
+                ->where(function ($q) use ($filterYear) {
+                    $q->whereYear('created_at', $filterYear)
+                      ->orWhereYear('tgl_disetujui', $filterYear);
+                })
+                ->get()
+            : collect();
+
+        $allIncidents = !empty($allRelatedIds)
+            ? Incident::whereIn('workers_id', $allRelatedIds)
+                ->whereYear('created_at', $filterYear)
+                ->get()
+            : collect();
 
         $data = collect();
 
@@ -69,6 +100,11 @@ class KaryawanController extends Controller
         $months = $filterMonth ? [$filterMonth] : range(1, 12);
 
         foreach ($workers as $worker) {
+            $meta = $workerMeta[$worker->id];
+            $user = $meta['user'];
+            $assignedCabangIds = $meta['cabang_ids'];
+            $relatedWorkerIds = $meta['related_ids'];
+
             foreach ($months as $m) {
                 // Buat objek Carbon untuk periode ini
                 $dateObj = Carbon::createFromDate($filterYear, $m, 1);
@@ -83,25 +119,28 @@ class KaryawanController extends Controller
 
                 // 4. Hitung Bonus (sinkron per cabang dengan Laporan)
                 $bonus = 0;
-                $user = $worker->user_account;
                 if ($user) {
                     $bonus = calculateBonusForCabang($user, $worker->cabang_id, $startDate, $endDate);
                 }
-                // dd($worker,$user, $startDate, $endDate,$bonus);
 
-
-                // 5. Hitung Data Lain (Kasbon & Insiden per bulan tersebut)
-                // Note: Kita filter collection debt/incident yang sudah di-load agar hemat query
-                $kasbonBulanIni = $worker->debt
-                    ->where('is_approve', 'Setuju')
-                    ->filter(function ($d) use ($filterYear, $m) {
+                // 5. Hitung Data Lain (Kasbon & Insiden per bulan tersebut lintas cabang penugasan)
+                $kasbonBulanIni = $allDebts
+                    ->whereIn('workers_id', $relatedWorkerIds)
+                    ->filter(function ($d) use ($filterYear, $m, $assignedCabangIds) {
+                        if (!empty($d->cabang_id) && !in_array($d->cabang_id, $assignedCabangIds)) {
+                            return false;
+                        }
                         $dt = $d->created_at ?? $d->tgl_disetujui;
                         return Carbon::parse($dt)->year == $filterYear &&
                             Carbon::parse($dt)->month == $m;
                     })->sum('total');
 
-                $insidenBulanIni = $worker->incident
-                    ->filter(function ($i) use ($filterYear, $m) {
+                $insidenBulanIni = $allIncidents
+                    ->whereIn('workers_id', $relatedWorkerIds)
+                    ->filter(function ($i) use ($filterYear, $m, $assignedCabangIds) {
+                        if (!empty($i->cabang_id) && !in_array($i->cabang_id, $assignedCabangIds)) {
+                            return false;
+                        }
                         return Carbon::parse($i->created_at)->year == $filterYear &&
                             Carbon::parse($i->created_at)->month == $m;
                     })->sum('biaya_teknisi');
@@ -495,7 +534,9 @@ class KaryawanController extends Controller
             return redirect('/akun')->with('error', 'Silahkan bikin akun kepala toko terlebih dahulu untuk cabang ini.');
         }
 
-        $debts = Debt::where('workers_id', $id)
+        $relatedWorkerIds = $items->getRelatedWorkerIds($assignedCabangIds);
+
+        $debts = Debt::whereIn('workers_id', $relatedWorkerIds)
             ->where('is_approve', 'Setuju')
             ->where(function($q) use ($start_date, $end_date) {
                 $q->where(function($sub) use ($start_date, $end_date) {
@@ -514,7 +555,7 @@ class KaryawanController extends Controller
             })
             ->get();
 
-        $incidents = Incident::where('workers_id', $id)
+        $incidents = Incident::whereIn('workers_id', $relatedWorkerIds)
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->where(function($q) use ($assignedCabangIds) {
@@ -523,7 +564,7 @@ class KaryawanController extends Controller
             })
             ->get();
 
-        $totalkasbon = Debt::where('workers_id', $id)
+        $totalkasbon = Debt::whereIn('workers_id', $relatedWorkerIds)
             ->where('is_approve', 'Setuju')
             ->where(function($q) use ($start_date, $end_date) {
                 $q->where(function($sub) use ($start_date, $end_date) {
@@ -542,7 +583,7 @@ class KaryawanController extends Controller
             })
             ->sum('total');
 
-        $totalinsiden = Incident::where('workers_id', $id)
+        $totalinsiden = Incident::whereIn('workers_id', $relatedWorkerIds)
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->where(function($q) use ($assignedCabangIds) {

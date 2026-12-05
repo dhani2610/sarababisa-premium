@@ -44,7 +44,7 @@ class InsidenController extends Controller
             ->where('cabang_id',getCabangId())
             ->sum('biaya_toko');
 
-        $users = Worker::where('cabang_id',getCabangId())->where('jabatan', 'like', '%' . 'Teknisi' . '%')->get();
+        $users = Worker::forActiveCabang(null, 'Teknisi');
         $incidents = Incident::where('cabang_id',getCabangId())->with('worker')->get();
         $incidents_count = Incident::where('cabang_id',getCabangId())->get()->count();
 
@@ -137,7 +137,7 @@ class InsidenController extends Controller
     public function edit($id)
     {
         $item = Incident::findOrFail($id);
-        $users = Worker::where('cabang_id',getCabangId())->where('jabatan', 'like', '%' . 'Teknisi' . '%')->get();
+        $users = Worker::forActiveCabang(null, 'Teknisi');
 
         return view('pages.admintoko.insiden-edit', [
             'item' => $item,
