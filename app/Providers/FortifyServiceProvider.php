@@ -57,26 +57,22 @@ class FortifyServiceProvider extends ServiceProvider
                   ->orWhere('email', $login);
             })->get();
 
-            $validUsers = $candidates->filter(function ($user) use ($password) {
-                return Hash::check($password, $user->password);
-            });
-
-            if ($validUsers->isEmpty()) {
-                return null;
-            }
-
             if (!empty($cabangId)) {
-                $branchUser = $validUsers->first(function ($user) use ($cabangId) {
+                $branchCandidates = $candidates->filter(function ($user) use ($cabangId) {
                     return (int) $user->cabang_id === (int) $cabangId
                         || $user->cabangs()->where('cabangs.id', $cabangId)->exists();
                 });
 
-                if ($branchUser) {
-                    return $branchUser;
+                if ($branchCandidates->isNotEmpty()) {
+                    return $branchCandidates->first(function ($user) use ($password) {
+                        return Hash::check($password, $user->password);
+                    });
                 }
             }
 
-            return $validUsers->first();
+            return $candidates->first(function ($user) use ($password) {
+                return Hash::check($password, $user->password);
+            });
         });
 
         RateLimiter::for('login', function (Request $request) {
