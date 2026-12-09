@@ -12,6 +12,7 @@
     <!-- Form -->
     <form method="POST" action="{{ route('login') }}">
         @csrf
+        <input type="hidden" name="cabang_id" value="{{ old('cabang_id', request('cabang_id')) }}">
         <div class="space-y-4">
             <div>
                 <x-jet-label for="username" value="{{ __('Nama Pengguna') }}" />

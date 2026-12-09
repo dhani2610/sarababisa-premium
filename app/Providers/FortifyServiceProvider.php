@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Laravel\Fortify\Fortify;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use App\Actions\Fortify\CreateNewUser;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -44,6 +46,38 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+
+        Fortify::authenticateUsing(function (Request $request) {
+            $login = $request->input(Fortify::username());
+            $password = (string) $request->input('password');
+            $cabangId = $request->input('cabang_id');
+
+            $candidates = User::where(function ($q) use ($login) {
+                $q->where(Fortify::username(), $login)
+                  ->orWhere('email', $login);
+            })->get();
+
+            $validUsers = $candidates->filter(function ($user) use ($password) {
+                return Hash::check($password, $user->password);
+            });
+
+            if ($validUsers->isEmpty()) {
+                return null;
+            }
+
+            if (!empty($cabangId)) {
+                $branchUser = $validUsers->first(function ($user) use ($cabangId) {
+                    return (int) $user->cabang_id === (int) $cabangId
+                        || $user->cabangs()->where('cabangs.id', $cabangId)->exists();
+                });
+
+                if ($branchUser) {
+                    return $branchUser;
+                }
+            }
+
+            return $validUsers->first();
+        });
 
         RateLimiter::for('login', function (Request $request) {
             $email = (string) $request->email;
