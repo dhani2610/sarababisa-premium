@@ -52,7 +52,7 @@ class FortifyServiceProvider extends ServiceProvider
             $password = (string) $request->input('password');
             $cabangId = $request->input('cabang_id');
 
-            $candidates = User::where(function ($q) use ($login) {
+            $candidates = User::withoutGlobalScopes()->where(function ($q) use ($login) {
                 $q->where(Fortify::username(), $login)
                   ->orWhere('email', $login);
             })->get();
