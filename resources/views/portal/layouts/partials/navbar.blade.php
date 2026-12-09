@@ -20,6 +20,8 @@
 
                     @if(isset($current_cabang) && !empty($current_cabang->id))
                     <li><a href="{{ url('/login') }}?cabang_id={{ $current_cabang->id }}" class="active">Login</a></li>
+                @else
+                    <li><a href="{{ url('/login') }}" class="active">Login</a></li>
                 @endif
                     <li><a id="installApp" style="display:none;" class="active">Install App</a></li>
                     <li><a href="{{ url('install-app-ios') }}" style="" class="active">Install App IOS</a></li>

@@ -12,8 +12,28 @@
     <!-- Form -->
     <form method="POST" action="{{ route('login') }}">
         @csrf
-        <input type="hidden" name="cabang_id" value="{{ old('cabang_id', request('cabang_id')) }}">
+        @if(request('cabang_id'))
+            <input type="hidden" name="cabang_id" value="{{ old('cabang_id', request('cabang_id')) }}">
+        @endif
         <div class="space-y-4">
+            @if(!request('cabang_id'))
+                @php
+                    $cabangs = \App\Models\Cabang::orderBy('id', 'asc')->get();
+                @endphp
+                @if($cabangs->count() > 0)
+                    <div>
+                        <x-jet-label for="cabang_id" value="{{ __('Pilih Cabang') }}" />
+                        <select id="cabang_id" name="cabang_id" class="form-select w-full" required>
+                            <option value="">-- Pilih Cabang --</option>
+                            @foreach($cabangs as $cabang)
+                                <option value="{{ $cabang->id }}" {{ old('cabang_id') == $cabang->id ? 'selected' : '' }}>
+                                    {{ $cabang->nama_cabang }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+            @endif
             <div>
                 <x-jet-label for="username" value="{{ __('Nama Pengguna') }}" />
                 <x-jet-input id="username" type="text" name="username" :value="old('username')" required autofocus />
