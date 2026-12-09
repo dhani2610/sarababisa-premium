@@ -72,13 +72,14 @@ public function index(Request $request, $id)
     $data['toko_setting'] = StoreSetting::where('cabang_id', $id)->first() ?? StoreSetting::first();
     // $data['kepala_toko_setting'] = User::where('cabang_id', $id)->where('role', 'Kepala Toko')->orderBy('id','asc')->first() ?? User::first();
     if ($id == 1) {
-        $data['kepala_toko_setting'] = User::where('cabang_id',$id)->where('role','Kepala Toko')->orderBy('id','asc')->first();
-    }else{
-        $data['kepala_toko_setting'] = User::where('cabang_id',$id)->where('id','!=',1)->where('role','Kepala Toko')->orderBy('id','asc')->first();
-        // dd($data['kepala_toko_setting']);
-    }
-    if (empty($data['kepala_toko_setting'])){
-        return redirect()->route('portal.branch',1);
+        $data['kepala_toko_setting'] = User::where('cabang_id', $id)->where('role', 'Kepala Toko')->orderBy('id', 'asc')->first()
+            ?? User::where('role', 'Kepala Toko')->orderBy('id', 'asc')->first()
+            ?? User::first();
+    } else {
+        $data['kepala_toko_setting'] = User::where('cabang_id', $id)->where('id', '!=', 1)->where('role', 'Kepala Toko')->orderBy('id', 'asc')->first();
+        if (empty($data['kepala_toko_setting'])) {
+            return redirect()->route('portal.branch', 1);
+        }
     }
     // dd($data['kepala_toko_setting']);
 
