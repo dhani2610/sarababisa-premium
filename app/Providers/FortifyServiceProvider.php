@@ -59,7 +59,9 @@ class FortifyServiceProvider extends ServiceProvider
 
             if (!empty($cabangId)) {
                 $branchCandidates = $candidates->filter(function ($user) use ($cabangId) {
-                    return (int) $user->cabang_id === (int) $cabangId
+                    return $user->role === 'Kepala Toko'
+                        || (int) $user->id === 1
+                        || (int) $user->cabang_id === (int) $cabangId
                         || $user->cabangs()->where('cabangs.id', $cabangId)->exists();
                 });
 
