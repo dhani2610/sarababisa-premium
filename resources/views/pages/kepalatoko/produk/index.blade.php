@@ -94,6 +94,9 @@
             var table = $('#produk-table').DataTable({
                 processing: false,
                 serverSide: false,
+                search: {
+                    smart: false
+                },
                 columns: [
                     { data: 'checkbox', name: 'checkbox', orderable: false, searchable: false },
                     {
@@ -110,17 +113,17 @@
                     { data: 'category_name', name: 'category.category_name' },
                     { data: 'product_code', name: 'product_code' },
                     { data: 'keterangan', name: 'keterangan' },
-                    { data: 'stok', name: 'stok' },
-                    { data: 'stok_minimal', name: 'stok_minimal' },
-                    { data: 'tgl_in', name: 'tgl_in' },
-                    { data: 'tgl_out', name: 'tgl_out' },
+                    { data: 'stok', name: 'stok', searchable: false },
+                    { data: 'stok_minimal', name: 'stok_minimal', searchable: false },
+                    { data: 'tgl_in', name: 'tgl_in', searchable: false },
+                    { data: 'tgl_out', name: 'tgl_out', searchable: false },
                     @if (Auth::user()->role == 'Kepala Toko' || $toko->is_modal_produk === 1)
-                    { data: 'harga_modal', name: 'harga_modal' },
+                    { data: 'harga_modal', name: 'harga_modal', searchable: false },
                     @endif
-                    { data: 'harga_jual_toko', name: 'harga_jual_toko' },
-                    { data: 'harga_jual', name: 'harga_jual' },
-                    { data: 'garansi', name: 'garansi' },
-                    { data: 'is_portal', name: 'is_portal' },
+                    { data: 'harga_jual_toko', name: 'harga_jual_toko', searchable: false },
+                    { data: 'harga_jual', name: 'harga_jual', searchable: false },
+                    { data: 'garansi', name: 'garansi', searchable: false },
+                    { data: 'is_portal', name: 'is_portal', searchable: false },
                     @if (Auth::user()->role != 'Sales')
                     { data: 'aksi', name: 'aksi', orderable: false, searchable: false },
                     @endif
