@@ -241,6 +241,10 @@ class AdminIndex extends Component
                     $expired_imei = null;
                 }
 
+                $itemModal = ($cart_item->options->modal ?? 0) > 0
+                    ? $cart_item->options->modal
+                    : (Product::find($cart_item->id)->harga_modal ?? 0);
+
                 OrderDetail::create([
                     'orders_id'                 => $sale->id,
                     'users_id'            => $sale->users_id,
@@ -255,9 +259,9 @@ class AdminIndex extends Component
                     'product_discount_amount' => $cart_item->options->product_discount,
                     'product_discount_type'   => $cart_item->options->product_discount_type ?? 'fixed',
                     'product_discount_percent' => $cart_item->options->product_discount_percent ?? 0,
-                    'modal'               => $cart_item->options->modal * $cart_item->qty,
-                    'profit'               => $cart_item->options->sub_total - ($cart_item->options->modal * $cart_item->qty),
-                    'profit_toko'               => ($cart_item->options->sub_total - ($cart_item->options->modal * $cart_item->qty)) - ($cart_item->options->sub_total - ($cart_item->options->modal * $cart_item->qty)) / 100 * ($persen_sales->persen + $persen_admin),
+                    'modal'               => $itemModal * $cart_item->qty,
+                    'profit'               => $cart_item->options->sub_total - ($itemModal * $cart_item->qty),
+                    'profit_toko'               => ($cart_item->options->sub_total - ($itemModal * $cart_item->qty)) - ($cart_item->options->sub_total - ($itemModal * $cart_item->qty)) / 100 * ($persen_sales->persen + $persen_admin),
                     // 'ppn'      => $cart_item->options->product_tax,
                     'garansi'      => $expired,
                     'garansi_imei'      => $expired_imei,
