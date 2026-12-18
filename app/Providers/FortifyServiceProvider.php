@@ -65,9 +65,16 @@ class FortifyServiceProvider extends ServiceProvider
                         || $user->cabangs()->where('cabangs.id', $cabangId)->exists();
                 });
 
-                return $branchCandidates->first(function ($user) use ($password) {
+                $matched = $branchCandidates->first(function ($user) use ($password) {
                     return Hash::check($password, $user->password);
                 });
+
+                if ($matched && (int) $matched->cabang_id !== (int) $cabangId) {
+                    $matched->cabang_id = (int) $cabangId;
+                    $matched->save();
+                }
+
+                return $matched;
             }
 
             return $candidates->first(function ($user) use ($password) {
