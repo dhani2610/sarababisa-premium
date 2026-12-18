@@ -17,7 +17,7 @@ class LaporanTeknisiController extends Controller
         $currentYear = now()->year;
         $userId = Auth::id();
 
-        $allServisIds = servisIdMultiTeknisi($userId);
+        $allServisIds = servisIdMultiTeknisi($userId, getCabangId());
 
         $services = ServiceTransaction::with('serviceaction', 'user')
             ->where('is_approve', 'Setuju')

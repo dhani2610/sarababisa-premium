@@ -159,7 +159,7 @@ if (!function_exists('allowTransaksiCabang')) {
     }
 }
 if (!function_exists('servisIdMultiTeknisi')) {
-    function servisIdMultiTeknisi($id = null)
+    function servisIdMultiTeknisi($id = null, $cabangId = null)
     {
         if ($id == null) {
             $userId = Auth::user()->id;
@@ -177,6 +177,13 @@ if (!function_exists('servisIdMultiTeknisi')) {
             ->unique()
             ->values()
             ->toArray();
+
+        if ($cabangId !== null && !empty($mergedIds)) {
+            return ServiceTransaction::whereIn('id', $mergedIds)
+                ->where('cabang_id', $cabangId)
+                ->pluck('id')
+                ->toArray();
+        }
 
         return $mergedIds;
     }

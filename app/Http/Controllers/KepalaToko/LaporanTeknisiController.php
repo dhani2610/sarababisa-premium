@@ -33,11 +33,11 @@ class LaporanTeknisiController extends Controller
 
             return DataTables::of($users)
                 ->addIndexColumn()
-                ->addColumn('servis_ditangani', function($row) {
-                    return count(servisIdMultiTeknisi($row->id));
+                ->addColumn('servis_ditangani', function($row) use ($cabang_id) {
+                    return count(servisIdMultiTeknisi($row->id, $cabang_id));
                 })
-                ->addColumn('bonus', function($row) {
-                    $ids = servisIdMultiTeknisi($row->id);
+                ->addColumn('bonus', function($row) use ($cabang_id) {
+                    $ids = servisIdMultiTeknisi($row->id, $cabang_id);
                     $bonus = 0;
                     foreach ($ids as $id) {
                         $bonus += getBonusTeknisiByTransaction($id, $row->id);
@@ -48,19 +48,19 @@ class LaporanTeknisiController extends Controller
                     $target = $row->targetServis->sum('item');
                     return $target != 0 ? $target : '-';
                 })
-                ->addColumn('progres', function($row) {
+                ->addColumn('progres', function($row) use ($cabang_id) {
                     $target = $row->targetServis->sum('item');
                     if ($target != 0) {
-                        $ids = servisIdMultiTeknisi($row->id);
+                        $ids = servisIdMultiTeknisi($row->id, $cabang_id);
                         $progres = (count($ids) / $target) * 100;
                         return round($progres, 2) . '%';
                     }
                     return '-';
                 })
-                ->addColumn('bonus_pencapaian', function($row) {
+                ->addColumn('bonus_pencapaian', function($row) use ($cabang_id) {
                     $target = $row->targetServis->sum('item');
                     if ($target != 0) {
-                        $ids = servisIdMultiTeknisi($row->id);
+                        $ids = servisIdMultiTeknisi($row->id, $cabang_id);
                         $bonus = 0;
                         foreach ($ids as $id) {
                             $bonus += getBonusTeknisiByTransaction($id, $row->id);
@@ -101,7 +101,7 @@ class LaporanTeknisiController extends Controller
 
         // Mengambil data servis
         $services = ServiceTransaction::with('brand', 'modelserie')
-            ->whereIn('id', servisIdMultiTeknisi($request->users_id))
+            ->whereIn('id', servisIdMultiTeknisi($request->users_id, getCabangId()))
             ->where('status_servis', 'Sudah Diambil')
             ->where(function($q) use ($start_date, $end_date) {
                 $q->where(function($sub) use ($start_date, $end_date) {
