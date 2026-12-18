@@ -1,7 +1,7 @@
 <div>
-    <h3 class="text-xl leading-snug text-slate-800 font-bold mb-1">Pengaturan Absensi & Potongan</h3>
+    <h3 class="text-xl leading-snug text-slate-800 font-bold mb-1">Pengaturan Absensi</h3>
     <div class="text-sm mb-3 text-slate-600">
-        Aktifkan sistem absensi, tentukan jam kerja, hari wajib absen, serta nominal potongan jika tidak absen (masuk & pulang).
+        Aktifkan sistem absensi dan tentukan jam kerja (pengaturan hari wajib absen & nominal potongan diatur melalui menu Shift).
     </div>
 
     <div class="flex items-center mt-3">
@@ -33,8 +33,8 @@
                 </div>
             </div>
 
-            <!-- Hari Wajib Absen -->
-            <div>
+            <!-- Hari Wajib Absen (Hidden: pengaturan dipindahkan ke menu Shift) -->
+            <div class="hidden">
                 <label class="block text-sm font-medium text-slate-700 mb-2">Hari Wajib Absen</label>
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
                     @foreach ($list_hari as $hari)
@@ -47,8 +47,8 @@
                 <div class="text-xs text-slate-500 mt-1">Centang hari-hari yang mewajibkan karyawan untuk absen masuk & pulang.</div>
             </div>
 
-            <!-- Nominal Potongan Jika Tidak Absen -->
-            <div>
+            <!-- Nominal Potongan Jika Tidak Absen (Hidden: pengaturan dipindahkan ke menu Shift) -->
+            <div class="hidden">
                 <label for="nominal_potongan_tidak_absen" class="block text-sm font-medium text-slate-700">Nominal Potongan 1 Hari Tidak Absen (Masuk & Pulang)</label>
                 <div class="relative mt-1 rounded-md shadow-sm max-w-sm">
                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
