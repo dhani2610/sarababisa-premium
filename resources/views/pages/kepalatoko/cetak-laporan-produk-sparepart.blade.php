@@ -120,6 +120,7 @@
 			<tr>
 				<th>No.</th>
 				<th>Nama Produk</th>
+				<th>Keterangan</th>
 				<th>Kode</th>
 				<th>Stok</th>
 				<th>Modal</th>
@@ -147,10 +148,13 @@
 					<td style="text-align: left;">
 						{{ $item->product_name }}
 					</td>
+					<td style="text-align: left;">
+						{{ $item->keterangan ?? '-' }}
+					</td>
 					<td style="text-align: center; width: 90px;">{{ $item->product_code }}</td>
 					<td style="text-align: center; width: 40px;">{{ $item->stok }}</td>
-					<td style="width: 90px; text-align: right;">Rp. {{ number_format($item->harga_modal) }}</td>
-					<td style="width: 90px; text-align: right;">Rp. {{ number_format($item->harga_jual) }}</td>
+					<td style="width: 90px; text-align: right;">Rp. {{ number_format((float) preg_replace('/[^0-9.-]/', '', (string) ($item->harga_modal ?? 0))) }}</td>
+					<td style="width: 90px; text-align: right;">Rp. {{ number_format((float) preg_replace('/[^0-9.-]/', '', (string) ($item->harga_jual ?? 0))) }}</td>
 				</tr>
 			@endforeach
 		</tbody>
