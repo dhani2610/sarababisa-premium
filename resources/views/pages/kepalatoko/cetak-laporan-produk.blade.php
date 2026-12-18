@@ -120,6 +120,7 @@
 			<tr>
 				<th>No.</th>
 				<th>Nama Produk</th>
+				<th>Keterangan</th>
 				<th>Kode</th>
 				<th>Stok</th>
 				<th>Modal</th>
@@ -146,6 +147,9 @@
 					</td> --}}
 					<td style="text-align: left;">
 						{{ $item->product_name }}
+					</td>
+					<td style="text-align: left;">
+						{{ $item->keterangan ?? '-' }}
 					</td>
 					<td style="text-align: center; width: 90px;">{{ $item->product_code }}</td>
 					<td style="text-align: center; width: 40px;">{{ $item->stok }}</td>
