@@ -239,8 +239,8 @@ if (!function_exists('getBonusTeknisiFromData')) {
 
         $bagian = $user->bagian_teknisi ?? '';
 
-        // 1. Tipe Interface Leveling (Khusus Teknisi Interface)
-        if ($bagian === 'Teknisi Interface' && ($tipe === 'Interface Leveling' || empty($tipe))) {
+        // 1. Tipe Interface Leveling (berdasarkan tipe servis, atau default jika akun Teknisi Interface & tipe kosong)
+        if ($tipe === 'Interface Leveling' || ($bagian === 'Teknisi Interface' && empty($tipe))) {
             if ($bonusInterface > 0) {
                 return $bonusInterface;
             }
@@ -281,10 +281,12 @@ if (!function_exists('getBonusTeknisiFromData')) {
             if ($model && !empty($model->nominal_bonus)) {
                 return (float) $model->nominal_bonus;
             }
+
+            return 0;
         }
 
-        // 2. Tipe Interface Tetap (Khusus Teknisi Interface)
-        if ($bagian === 'Teknisi Interface' && $tipe === 'Interface') {
+        // 2. Tipe Interface Tetap (berdasarkan tipe servis)
+        if ($tipe === 'Interface') {
             if ($bonusInterface > 0) {
                 return $bonusInterface;
             }
@@ -294,6 +296,8 @@ if (!function_exists('getBonusTeknisiFromData')) {
             if ($model && !empty($model->nominal_bonus)) {
                 return (float) $model->nominal_bonus;
             }
+
+            return 0;
         }
 
         // 3. Tipe Interface Persentase
