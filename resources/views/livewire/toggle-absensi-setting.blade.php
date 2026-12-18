@@ -1,7 +1,7 @@
 <div>
     <h3 class="text-xl leading-snug text-slate-800 font-bold mb-1">Pengaturan Absensi</h3>
     <div class="text-sm mb-3 text-slate-600">
-        Aktifkan sistem absensi dan tentukan jam kerja (pengaturan hari wajib absen & nominal potongan diatur melalui menu Shift).
+        Aktifkan sistem absensi (jam kerja, hari wajib absen & nominal potongan diatur melalui menu Shift).
     </div>
 
     <div class="flex items-center mt-3">
@@ -19,7 +19,7 @@
 
     @if ($active_setting_absensi)
         <div class="mt-4 space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="hidden grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="jam_masuk" class="block text-sm font-medium text-slate-700">Jam Masuk</label>
                     <input type="time" id="jam_masuk" wire:model.defer="jam_masuk"
