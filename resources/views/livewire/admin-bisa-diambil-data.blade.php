@@ -391,7 +391,7 @@
                                     $tanggalTransaksi = \Carbon\Carbon::parse($transaction->created_at);
                                     $hariIni = \Carbon\Carbon::today();
                                 @endphp
-                                @if ((int) ($tokoSetting->is_edit_transaksi ?? 0) == 1 || $tanggalTransaksi->isSameDay($hariIni))
+                                @if (canEditPastTransaksi($tokoSetting) || $tanggalTransaksi->isSameDay($hariIni))
                                     <a href="{{ route('admin-servis-bisa-diambil.edit', $transaction->id) }}">
                                         <div class="flex items-center text-blue-600">
                                             <svg class="w-6 h-6 fill-current" viewBox="0 0 32 32">
@@ -604,7 +604,7 @@
                                     $tanggalTransaksi = \Carbon\Carbon::parse($transaction->created_at);
                                     $hariIni = \Carbon\Carbon::today();
                                 @endphp
-                                @if ((int) ($tokoSetting->is_edit_transaksi ?? 0) == 1 || $tanggalTransaksi->isSameDay($hariIni))
+                                @if (canEditPastTransaksi($tokoSetting) || $tanggalTransaksi->isSameDay($hariIni))
                                         <!-- Start -->
                                         <div
                                             class="relative"

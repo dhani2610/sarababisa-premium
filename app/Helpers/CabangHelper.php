@@ -158,6 +158,32 @@ if (!function_exists('allowTransaksiCabang')) {
         return $data;
     }
 }
+if (!function_exists('canEditPastTransaksi')) {
+    function canEditPastTransaksi($tokoSetting = null, $role = null)
+    {
+        $role = $role ?? (Auth::check() ? Auth::user()->role : null);
+        if ($role === 'Kepala Toko') {
+            return true;
+        }
+        if (!$tokoSetting) {
+            $tokoSetting = StoreSetting::where('cabang_id', getCabangId())->first();
+        }
+        if (!$tokoSetting) {
+            return false;
+        }
+        if ($role === 'Admin Toko') {
+            return (int) ($tokoSetting->is_edit_transaksi_admin ?? $tokoSetting->is_edit_transaksi ?? 0) === 1;
+        }
+        if ($role === 'Teknisi') {
+            return (int) ($tokoSetting->is_edit_transaksi_teknisi ?? $tokoSetting->is_edit_transaksi ?? 0) === 1;
+        }
+        if ($role === 'Sales') {
+            return (int) ($tokoSetting->is_edit_transaksi_sales ?? $tokoSetting->is_edit_transaksi ?? 0) === 1;
+        }
+        return false;
+    }
+}
+
 if (!function_exists('getTeknisiBonusDataAttrs')) {
     function getTeknisiBonusDataAttrs($user)
     {

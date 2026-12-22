@@ -42,7 +42,7 @@ class BisaDiambilController extends Controller
         $cabangId = getCabangId();
         $tokoSetting = StoreSetting::where('cabang_id', $cabangId)->first();
         $fonteeToken = $tokoSetting->fonnte ?? null;
-        $isEditTransaksi = (int) ($tokoSetting->is_edit_transaksi ?? 0) === 1;
+        $isEditTransaksi = canEditPastTransaksi($tokoSetting);
         $hariIni = Carbon::today();
         $userRole = Auth::user()->role ?? '';
 

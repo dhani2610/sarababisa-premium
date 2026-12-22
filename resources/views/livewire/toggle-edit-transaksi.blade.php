@@ -1,16 +1,51 @@
-<div x-data="{ is_edit_transaksi: @entangle('is_edit_transaksi') }">
+<div>
     <h3 class="text-xl leading-snug text-slate-800 font-bold mb-1">Akses Edit Transaksi</h3>
-    <div class="text-sm">Dengan mengaktifkan ini maka akun admin/teknisi/sales bisa mengedit transaksi yang sudah lewat tanggal transaksi.</div>
-    <div class="flex items-center mt-3">
-        <div class="form-switch">
-            <input type="checkbox" id="toggleEditTransaksi" class="sr-only" wire:model="is_edit_transaksi"
-    wire:change="saveSetting"
- />
-            <label class="bg-slate-400" for="toggleEditTransaksi">
-                <span class="bg-white shadow-sm" aria-hidden="true"></span>
-                <span class="sr-only">Informasi Bonus</span>
-            </label>
+    <div class="text-sm text-slate-600">Atur role mana saja yang diperbolehkan mengedit transaksi yang sudah lewat tanggal transaksi.</div>
+
+    <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Admin Toko -->
+        <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
+            <div>
+                <div class="text-sm font-semibold text-slate-800">Admin Toko</div>
+                <div class="text-xs text-slate-500">{{ $is_edit_transaksi_admin ? 'Aktif' : 'Tidak Aktif' }}</div>
+            </div>
+            <div class="form-switch">
+                <input type="checkbox" id="toggleEditAdmin" class="sr-only" wire:model="is_edit_transaksi_admin" wire:change="saveSetting" />
+                <label class="bg-slate-400" for="toggleEditAdmin">
+                    <span class="bg-white shadow-sm" aria-hidden="true"></span>
+                    <span class="sr-only">Akses Edit Admin Toko</span>
+                </label>
+            </div>
         </div>
-        <div class="text-sm text-slate-400 italic ml-2" x-text="is_edit_transaksi ? 'Aktif' : 'Tidak Aktif'"></div>
+
+        <!-- Teknisi -->
+        <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
+            <div>
+                <div class="text-sm font-semibold text-slate-800">Teknisi</div>
+                <div class="text-xs text-slate-500">{{ $is_edit_transaksi_teknisi ? 'Aktif' : 'Tidak Aktif' }}</div>
+            </div>
+            <div class="form-switch">
+                <input type="checkbox" id="toggleEditTeknisi" class="sr-only" wire:model="is_edit_transaksi_teknisi" wire:change="saveSetting" />
+                <label class="bg-slate-400" for="toggleEditTeknisi">
+                    <span class="bg-white shadow-sm" aria-hidden="true"></span>
+                    <span class="sr-only">Akses Edit Teknisi</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Sales -->
+        <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
+            <div>
+                <div class="text-sm font-semibold text-slate-800">Sales</div>
+                <div class="text-xs text-slate-500">{{ $is_edit_transaksi_sales ? 'Aktif' : 'Tidak Aktif' }}</div>
+            </div>
+            <div class="form-switch">
+                <input type="checkbox" id="toggleEditSales" class="sr-only" wire:model="is_edit_transaksi_sales" wire:change="saveSetting" />
+                <label class="bg-slate-400" for="toggleEditSales">
+                    <span class="bg-white shadow-sm" aria-hidden="true"></span>
+                    <span class="sr-only">Akses Edit Sales</span>
+                </label>
+            </div>
+        </div>
     </div>
 </div>

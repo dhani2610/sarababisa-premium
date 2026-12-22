@@ -119,7 +119,7 @@ class BelumLunasController extends Controller
         $tokoSetting = StoreSetting::where('cabang_id', $cabangId)->first();
         $fonnteToken = $tokoSetting->fonnte ?? null;
         $hasToken = !empty($fonnteToken);
-        $isEditTransaksi = (int) ($tokoSetting->is_edit_transaksi ?? 0) === 1;
+        $isEditTransaksi = canEditPastTransaksi($tokoSetting);
         $hariIni = Carbon::today();
         $userRole = Auth::user()->role ?? '';
 

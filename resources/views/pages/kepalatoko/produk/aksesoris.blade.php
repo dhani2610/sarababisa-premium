@@ -155,6 +155,25 @@
                 });
             }
 
+            // Filter Stok (Semua / Tersedia / Habis)
+            var stokFilterHtml = '<label class="ml-3 inline-flex items-center text-sm font-medium text-slate-600">Stok: <select id="filter-stok-produk" class="form-select text-sm py-1 ml-1"><option value="">Semua</option><option value="tersedia">Tersedia</option><option value="habis">Habis</option></select></label>';
+            $('#produk-table_filter').append(stokFilterHtml);
+
+            $.fn.dataTable.ext.search.push(function(settings, searchData, dataIndex) {
+                if (settings.nTable.id !== 'produk-table') return true;
+                var filterVal = $('#filter-stok-produk').val();
+                if (!filterVal) return true;
+                var rowData = table.row(dataIndex).data();
+                var stokNum = parseInt(String((rowData && rowData.stok !== undefined) ? rowData.stok : 0).replace(/[^0-9-]/g, ''), 10) || 0;
+                if (filterVal === 'tersedia') return stokNum > 0;
+                if (filterVal === 'habis') return stokNum <= 0;
+                return true;
+            });
+
+            $(document).on('change', '#filter-stok-produk', function() {
+                table.draw();
+            });
+
             // mulai load pertama
             loadBatch();
 
