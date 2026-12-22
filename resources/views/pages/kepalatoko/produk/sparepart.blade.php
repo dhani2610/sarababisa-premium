@@ -156,9 +156,9 @@
                 });
             }
 
-            // Filter Stok (Semua / Tersedia / Habis)
-            var stokFilterHtml = '<label class="ml-3 inline-flex items-center text-sm font-medium text-slate-600">Stok: <select id="filter-stok-produk" class="form-select text-sm py-1 ml-1"><option value="">Semua</option><option value="tersedia">Tersedia</option><option value="habis">Habis</option></select></label>';
-            $('#produk-table_filter').append(stokFilterHtml);
+            // Filter Stok (Semua / Tersedia / Habis) - diletakkan di luar DOM internal DataTables agar tidak ter-reset oleh i18n
+            var stokFilterHtml = '<div class="px-5 pt-3 pb-1 flex items-center justify-end gap-2"><label class="text-sm font-medium text-slate-600" for="filter-stok-produk">Filter Stok:</label><select id="filter-stok-produk" class="form-select text-sm py-1"><option value="">Semua Stok</option><option value="tersedia">Tersedia (&gt; 0)</option><option value="habis">Habis (0)</option></select></div>';
+            $('#produk-table').closest('.overflow-x-auto').before(stokFilterHtml);
 
             $.fn.dataTable.ext.search.push(function(settings, searchData, dataIndex) {
                 if (settings.nTable.id !== 'produk-table') return true;
