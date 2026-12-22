@@ -39,7 +39,7 @@
                         x-transition:leave="transition ease-in-out duration-200"
                         x-transition:leave-start="opacity-100 translate-y-0"
                         x-transition:leave-end="opacity-0 translate-y-4" x-cloak>
-                        <div class="bg-white rounded shadow-lg overflow-auto max-w-lg w-full max-h-full"
+                        <div class="bg-white rounded-lg shadow-xl overflow-auto max-w-3xl w-full max-h-full"
                             @click.outside="modalOpen = false" @keydown.escape.window="modalOpen = false">
                             <div class="px-5 py-3 border-b border-slate-200">
                                 <div class="flex justify-between items-center">
@@ -178,7 +178,7 @@
                                         </div>
 
                                         <div id="extra-fields">
-                                            <div id="bonus-interface-input">
+                                            <div id="bonus-interface-input" style="display: none;">
                                                 <label class="block text-sm font-medium mb-1"
                                                     for="bagian_teknisi">Bonus Interface?</label>
                                                 <select id="bagian_teknisi" name="bagian_teknisi"
@@ -189,17 +189,17 @@
                                                     <option value="Teknisi Hardware">Persentase Hardware</option>
                                                 </select>
                                             </div>
-                                            <br>
                                             <div id="bonus-leveling-container"
-                                                class="mt-3 border border-slate-200 rounded p-3 bg-slate-50"
+                                                class="mt-3 border border-indigo-200 rounded-lg p-3 bg-indigo-50/40"
                                                 style="display: none;">
-                                                <small for="">
-                                                    <a href="{{ asset('import/Format_Leveling.xlsx') }}"
-                                                        download="" style="color:blue">Download Format</a>
-                                                </small>
-                                                <div class="flex justify-between items-center mb-2">
-                                                    <label class="block text-sm font-bold text-slate-800">Setting Bonus
-                                                        Leveling Interface</label>
+                                                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                                                    <div>
+                                                        <label class="block text-sm font-bold text-slate-800">Setting Bonus Leveling Interface</label>
+                                                        <small class="text-xs text-slate-500">
+                                                            Kosongkan jika tidak pakai leveling •
+                                                            <a href="{{ asset('import/Format_Leveling.xlsx') }}" download="" class="text-indigo-600 underline">Download Format Excel</a>
+                                                        </small>
+                                                    </div>
 
                                                     <div class="flex space-x-2">
                                                         <input type="file" id="excel_file" accept=".xlsx, .xls"
@@ -208,9 +208,8 @@
                                                         <button type="button"
                                                             class="btn-xs bg-indigo-500 hover:bg-indigo-600 text-white"
                                                             onclick="document.getElementById('excel_file').click()">
-                                                            Import
+                                                            Import Excel
                                                         </button>
-
 
                                                         <button type="button"
                                                             class="btn-xs bg-emerald-500 hover:bg-emerald-600 text-white"
@@ -218,7 +217,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div id="leveling-rows-wrapper" class="space-y-2">
+                                                <div id="leveling-rows-wrapper" class="space-y-2 max-h-60 overflow-y-auto pr-1">
                                                     <div
                                                         class="leveling-row grid grid-cols-1 md:grid-cols-12 gap-2 items-end border-b pb-2">
                                                         <div class="md:col-span-3">
@@ -724,29 +723,16 @@
                 uploadInvestor.style.display = 'none';
                 bonusAdmin.style.display = 'none';
                 spesialisInput.style.display = 'block';
-                bonusInterfaceInput.style.display = 'block';
+                bonusInterfaceInput.style.display = 'none';
                 ShiftInput.style.display = 'block';
                 persenInvestorInput.style.display = 'none';
                 persenInvestorProdukInput.style.display = 'none';
                 if (kategoriInvestorInput) kategoriInvestorInput.style.display = 'none';
 
-                // --- LOGIKA BAGIAN TEKNISI ---
-                if (bagianTeknisi === 'Teknisi Interface') {
-                    if(bonusLevelingContainer) bonusLevelingContainer.style.display = 'block';
-                    if(bonusPersen) bonusPersen.style.display = 'none';
-                    if(bonusPersenInterface) bonusPersenInterface.style.display = 'none';
-
-                } else if (bagianTeknisi === 'Teknisi Persentase Interface') {
-                    if(bonusLevelingContainer) bonusLevelingContainer.style.display = 'none';
-                    if(bonusPersen) bonusPersen.style.display = 'block'; // Sembunyikan Hardware
-                    if(bonusPersenInterface) bonusPersenInterface.style.display = 'block'; // Tampilkan Interface
-
-                } else {
-                    // Default / Teknisi Hardware
-                    if(bonusLevelingContainer) bonusLevelingContainer.style.display = 'none';
-                    if(bonusPersen) bonusPersen.style.display = 'block'; // Tampilkan Hardware
-                    if(bonusPersenInterface) bonusPersenInterface.style.display = 'none'; // Sembunyikan Interface
-                }
+                // Tampilkan semua tipe bonus teknisi sekaligus (otomatis terdeteksi dari nilai > 0 / data leveling)
+                if(bonusPersen) bonusPersen.style.display = 'block';
+                if(bonusPersenInterface) bonusPersenInterface.style.display = 'block';
+                if(bonusLevelingContainer) bonusLevelingContainer.style.display = 'block';
 
             } else if (role === 'Sales') {
                 extraFields.style.display = 'block';

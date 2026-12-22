@@ -543,7 +543,53 @@
                 const existingData = @json($teknisiServis ?? []);
                 let groupCounter = 0;
 
-                const teknisiOptions = `<option selected value="">Pilih Teknisi</option>@foreach ($users as $user) <option value="{{ $user->id }}">{{ $user->name }}</option> @endforeach`;
+                function updateTipeBagiHasilOptions($group, preferredValue) {
+                    const $userOpt = $group.find('.selectUser option:selected');
+                    const $typeSelect = $group.find('.selectType');
+                    const currentVal = preferredValue !== undefined ? preferredValue : $typeSelect.val();
+
+                    if (!$userOpt.length || !$userOpt.val()) {
+                        $typeSelect.find('option').prop('disabled', false).show();
+                        return;
+                    }
+
+                    const hasHardware = String($userOpt.data('has-hardware')) === '1';
+                    const hasInterfacePersen = String($userOpt.data('has-interface-persen')) === '1';
+                    const hasLeveling = String($userOpt.data('has-leveling')) === '1';
+
+                    const allowed = [];
+                    if (hasHardware) allowed.push('Hardware');
+                    if (hasInterfacePersen) allowed.push('Interface Persentase');
+                    if (hasLeveling) {
+                        allowed.push('Interface Leveling');
+                        allowed.push('Interface');
+                    }
+
+                    if (allowed.length > 0) {
+                        $typeSelect.find('option').each(function() {
+                            const v = $(this).val();
+                            if (v === '' || allowed.includes(v)) {
+                                $(this).prop('disabled', false).show();
+                            } else {
+                                $(this).prop('disabled', true).hide();
+                            }
+                        });
+                        if (currentVal && allowed.includes(currentVal)) {
+                            $typeSelect.val(currentVal);
+                        } else {
+                            $typeSelect.val(allowed[0]);
+                        }
+                    } else {
+                        $typeSelect.find('option').prop('disabled', false).show();
+                        if (currentVal) $typeSelect.val(currentVal);
+                    }
+                }
+
+                $(document).on('change', '.selectUser', function() {
+                    updateTipeBagiHasilOptions($(this).closest('.technician-group'));
+                });
+
+                const teknisiOptions = `<option selected value="">Pilih Teknisi</option>@foreach ($users as $user) <option value="{{ $user->id }}" {!! getTeknisiBonusDataAttrs($user) !!}>{{ $user->name }}</option> @endforeach`;
                 const actionOptions = `<option selected value="">Pilih Tindakan</option>@foreach ($service_actions as $action) <option value="{{ $action->id }}">{{ $action->nama_tindakan }}</option> @endforeach`;
                 const sparepartOptions = `<option selected value="">Pilih Sparepart</option>@foreach (App\Models\Product::where('cabang_id',getCabangId())->get() as $item) <option value="{{ $item->id }}" data-harga_modal="{{ $item->harga_modal }}">{{ addslashes($item->product_name) }}</option> @endforeach`;
                 const salesOptions = `<option selected value="1">Tidak ada Sales</option>@foreach ($sales as $user) <option value="{{ $user->id }}">{{ $user->name }}</option> @endforeach`;
@@ -631,6 +677,9 @@
                     if (techData) {
                         $newGroup.find('.selectUser').val(techData.users_id);
                         $newGroup.find('.selectType').val(techData.tipe);
+                        if (typeof updateTipeBagiHasilOptions === 'function') {
+                            updateTipeBagiHasilOptions($newGroup, techData.tipe);
+                        }
                     } else {
                         addActionToGroup($newGroup, currentGroupIndex);
                     }

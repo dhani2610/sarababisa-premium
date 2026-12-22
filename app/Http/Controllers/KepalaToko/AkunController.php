@@ -554,22 +554,34 @@ class AkunController extends Controller
         $updateUser->shift_id = $karyawanData['shift']->id;
         $updateUser->save();
 
-        if ($request->role == 'Teknisi' && $request->bagian_teknisi == 'Teknisi Interface') {
+        if ($request->role == 'Teknisi') {
+            $hasLeveling = false;
             if ($request->has('lvl_start_rate')) {
                 foreach ($request->lvl_start_rate as $key => $start_rate) {
-                    // Cek kelengkapan data row
-                    if (!empty($start_rate) && !empty($request->lvl_nominal_bonus[$key])) {
+                    if ($start_rate !== null && $start_rate !== '' && !empty($request->lvl_nominal_bonus[$key])) {
                         BonusLeveling::create([
                             'id_user'         => $user->id,
                             'start_rate'      => str_replace('.', '', $start_rate),
-                            'end_rate'        => str_replace('.', '', $request->lvl_end_rate[$key]),
+                            'end_rate'        => str_replace('.', '', $request->lvl_end_rate[$key] ?? 0),
                             'nominal_bonus'   => str_replace('.', '', $request->lvl_nominal_bonus[$key]),
-                            'id_jenis_barang' => $request->lvl_id_jenis_barang[$key],
-                            'id_tipe_os'      => $request->lvl_id_tipe_os[$key],
+                            'id_jenis_barang' => $request->lvl_id_jenis_barang[$key] ?? null,
+                            'id_tipe_os'      => $request->lvl_id_tipe_os[$key] ?? null,
                             'cabang_id'       => getCabangId(),
                         ]);
+                        $hasLeveling = true;
                     }
                 }
+            }
+
+            if (empty($user->bagian_teknisi)) {
+                if ($hasLeveling) {
+                    $updateUser->bagian_teknisi = 'Teknisi Interface';
+                } elseif ((float) ($user->persen_bonus_interface ?? 0) > 0) {
+                    $updateUser->bagian_teknisi = 'Teknisi Persentase Interface';
+                } else {
+                    $updateUser->bagian_teknisi = 'Teknisi Hardware';
+                }
+                $updateUser->save();
             }
         }
 
@@ -737,24 +749,34 @@ class AkunController extends Controller
 
         BonusLeveling::where('id_user', $id)->delete();
 
-        // 2. Insert ulang data baru jika role sesuai
-        if ($request->role == 'Teknisi' && $request->bagian_teknisi == 'Teknisi Interface') {
+        // 2. Insert ulang data baru jika role Teknisi (otomatis simpan jika ada baris leveling)
+        if ($request->role == 'Teknisi') {
+            $hasLeveling = false;
             if ($request->has('lvl_start_rate')) {
                 foreach ($request->lvl_start_rate as $key => $start_rate) {
-                    // Pastikan data tidak kosong
-                    if (!empty($start_rate) && !empty($request->lvl_nominal_bonus[$key])) {
+                    if ($start_rate !== null && $start_rate !== '' && !empty($request->lvl_nominal_bonus[$key])) {
                         BonusLeveling::create([
-                            'id_user'       => $item->id,
-                            'start_rate'    => str_replace('.', '', $start_rate),
-                            'end_rate'      => str_replace('.', '', $request->lvl_end_rate[$key]),
-                            'nominal_bonus' => str_replace('.', '', $request->lvl_nominal_bonus[$key]),
-                            'id_jenis_barang' => $request->lvl_id_jenis_barang[$key],
-                            'id_tipe_os'    => $request->lvl_id_tipe_os[$key],
-                            'cabang_id'     => getCabangId(),
+                            'id_user'         => $item->id,
+                            'start_rate'      => str_replace('.', '', $start_rate),
+                            'end_rate'        => str_replace('.', '', $request->lvl_end_rate[$key] ?? 0),
+                            'nominal_bonus'   => str_replace('.', '', $request->lvl_nominal_bonus[$key]),
+                            'id_jenis_barang' => $request->lvl_id_jenis_barang[$key] ?? null,
+                            'id_tipe_os'      => $request->lvl_id_tipe_os[$key] ?? null,
+                            'cabang_id'       => getCabangId(),
                         ]);
+                        $hasLeveling = true;
                     }
                 }
             }
+
+            if ($hasLeveling) {
+                $item->bagian_teknisi = 'Teknisi Interface';
+            } elseif ((float) ($item->persen_bonus_interface ?? 0) > 0) {
+                $item->bagian_teknisi = 'Teknisi Persentase Interface';
+            } else {
+                $item->bagian_teknisi = 'Teknisi Hardware';
+            }
+            $item->save();
         }
 
         return redirect()->route('akun');

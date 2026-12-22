@@ -247,7 +247,7 @@
         // TEMPLATES
         const teknisiOptions = `
             <option selected value="">Pilih Teknisi</option>
-            @foreach ($users as $user) <option value="{{ $user->id }}" data-bagian="{{ $user->bagian_teknisi }}">{{ $user->name }}</option> @endforeach
+            @foreach ($users as $user) <option value="{{ $user->id }}" {!! getTeknisiBonusDataAttrs($user) !!}>{{ $user->name }}</option> @endforeach
         `;
         const actionOptions = `
             <option selected value="">Pilih Tindakan</option>
@@ -329,6 +329,9 @@
             if (techData) {
                 $newGroup.find('.selectUser').val(techData.users_id);
                 $newGroup.find('.selectType').val(techData.tipe);
+                if (typeof updateTipeBagiHasilOptions === 'function') {
+                    updateTipeBagiHasilOptions($newGroup, techData.tipe);
+                }
             } else {
                 addActionToGroup($newGroup, currentGroupIndex);
             }
@@ -415,17 +418,51 @@
             if(confirm('Hapus Teknisi?')) { $(this).closest('.technician-group').remove(); recalculateAll(); }
         });
 
-        // Event Select Teknisi -> Auto set Tipe Bagi Hasil
-        $(document).on('change', '.selectUser', function() {
-            const bagian = $(this).find(':selected').data('bagian');
-            const $typeSelect = $(this).closest('.technician-group').find('.selectType');
-            if (bagian === 'Teknisi Interface') {
-                $typeSelect.val('Interface Leveling');
-            } else if (bagian === 'Teknisi Persentase Interface') {
-                $typeSelect.val('Interface Persentase');
-            } else if (bagian === 'Teknisi Hardware' || !bagian) {
-                $typeSelect.val('Hardware');
+        function updateTipeBagiHasilOptions($group, preferredValue) {
+            const $userOpt = $group.find('.selectUser option:selected');
+            const $typeSelect = $group.find('.selectType');
+            const currentVal = preferredValue !== undefined ? preferredValue : $typeSelect.val();
+
+            if (!$userOpt.length || !$userOpt.val()) {
+                $typeSelect.find('option').prop('disabled', false).show();
+                return;
             }
+
+            const hasHardware = String($userOpt.data('has-hardware')) === '1';
+            const hasInterfacePersen = String($userOpt.data('has-interface-persen')) === '1';
+            const hasLeveling = String($userOpt.data('has-leveling')) === '1';
+
+            const allowed = [];
+            if (hasHardware) allowed.push('Hardware');
+            if (hasInterfacePersen) allowed.push('Interface Persentase');
+            if (hasLeveling) {
+                allowed.push('Interface Leveling');
+                allowed.push('Interface');
+            }
+
+            if (allowed.length > 0) {
+                $typeSelect.find('option').each(function() {
+                    const v = $(this).val();
+                    if (v === '' || allowed.includes(v)) {
+                        $(this).prop('disabled', false).show();
+                    } else {
+                        $(this).prop('disabled', true).hide();
+                    }
+                });
+                if (currentVal && allowed.includes(currentVal)) {
+                    $typeSelect.val(currentVal);
+                } else {
+                    $typeSelect.val(allowed[0]);
+                }
+            } else {
+                $typeSelect.find('option').prop('disabled', false).show();
+                if (currentVal) $typeSelect.val(currentVal);
+            }
+        }
+
+        // Event Select Teknisi -> Auto filter & set Tipe Bagi Hasil sesuai settingan akun
+        $(document).on('change', '.selectUser', function() {
+            updateTipeBagiHasilOptions($(this).closest('.technician-group'));
         });
 
         // Event Select Action

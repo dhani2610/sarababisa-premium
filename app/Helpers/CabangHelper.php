@@ -158,6 +158,22 @@ if (!function_exists('allowTransaksiCabang')) {
         return $data;
     }
 }
+if (!function_exists('getTeknisiBonusDataAttrs')) {
+    function getTeknisiBonusDataAttrs($user)
+    {
+        static $levelingUserIds = null;
+        if ($levelingUserIds === null) {
+            $levelingUserIds = BonusLeveling::select('id_user')->distinct()->pluck('id_user')->flip()->all();
+        }
+        $hasHardware = (float) ($user->persen ?? 0) > 0 ? 1 : 0;
+        $hasInterfacePersen = (float) ($user->persen_bonus_interface ?? 0) > 0 ? 1 : 0;
+        $hasLeveling = isset($levelingUserIds[$user->id]) ? 1 : 0;
+        $bagian = e($user->bagian_teknisi ?? '');
+
+        return "data-has-hardware=\"{$hasHardware}\" data-has-interface-persen=\"{$hasInterfacePersen}\" data-has-leveling=\"{$hasLeveling}\" data-bagian=\"{$bagian}\"";
+    }
+}
+
 if (!function_exists('servisIdMultiTeknisi')) {
     function servisIdMultiTeknisi($id = null, $cabangId = null)
     {
