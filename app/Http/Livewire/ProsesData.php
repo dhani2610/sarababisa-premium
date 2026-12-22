@@ -77,7 +77,7 @@ class ProsesData extends Component
         $capacities = Capacity::select('id', 'name')->where('cabang_id', $cabangId)->get();
         $model_series = collect();
 
-        $allUsers = User::forCabang()->select('id', 'name', 'role')->get();
+        $allUsers = User::forCabang()->select('id', 'name', 'role', 'persen', 'persen_bonus_interface', 'bagian_teknisi')->get();
         $users = $allUsers->where('role', 'Teknisi')->values();
         $sales = $allUsers->where('role', 'Sales')->values();
         $penerima = $allUsers->whereNotIn('role', ['Investor', 'Kepala Toko'])->values();
