@@ -169,18 +169,27 @@ class ProductLoanController extends Controller
             'total_harga' => $hargaJual * $qty,
             'tanggal_pinjam' => $request->tanggal_pinjam,
             'tanggal_kembali' => $request->tanggal_kembali ?: null,
-            'status' => $request->tanggal_kembali ? 'Dikembalikan' : 'Dipinjam',
+            'status' => 'Dipinjam',
             'keterangan' => $request->keterangan,
             'created_by' => $user->id,
         ]);
 
-        return redirect()->route('peminjaman-produk.index')->with('success', 'Data peminjaman produk berhasil ditambahkan.');
+        // Kurangi stok produk saat peminjaman dibuat
+        if ($product) {
+            $product->decrement('stok', $qty);
+        }
+
+        return redirect()->route('peminjaman-produk.index')->with('success', 'Data peminjaman produk berhasil ditambahkan dan stok telah dikurangi.');
     }
 
     public function update(Request $request, $id)
     {
         $loan = $this->baseQuery()->findOrFail($id);
         $user = Auth::user();
+
+        $oldProductId = $loan->products_id;
+        $oldQty = (int) $loan->qty;
+        $oldStatus = $loan->status;
 
         if (in_array($user->role, ['Kepala Toko', 'Admin Toko']) && $request->filled('workers_id')) {
             $worker = Worker::find($request->workers_id);
@@ -216,6 +225,23 @@ class ProductLoanController extends Controller
 
         $loan->save();
 
+        // Sinkronisasi stok berdasarkan perubahan status / produk / qty
+        $wasOut = $oldStatus !== 'Dikembalikan';
+        $isOut = $loan->status !== 'Dikembalikan';
+
+        if ($wasOut && $oldProductId) {
+            $oldProd = Product::find($oldProductId);
+            if ($oldProd) {
+                $oldProd->increment('stok', $oldQty);
+            }
+        }
+        if ($isOut && $loan->products_id) {
+            $newProd = Product::find($loan->products_id);
+            if ($newProd) {
+                $newProd->decrement('stok', $qty);
+            }
+        }
+
         return redirect()->route('peminjaman-produk.index')->with('success', 'Data peminjaman produk berhasil diperbarui.');
     }
 
@@ -226,8 +252,17 @@ class ProductLoanController extends Controller
         }
 
         $loan = $this->baseQuery()->findOrFail($id);
+        $wasReturned = $loan->status === 'Dikembalikan';
         $loan->status = 'Potongan Gaji';
         $loan->save();
+
+        // Jika sebelumnya sudah dikembalikan lalu diubah ke Potongan Gaji, kurangi stok lagi
+        if ($wasReturned && $loan->products_id) {
+            $product = Product::find($loan->products_id);
+            if ($product) {
+                $product->decrement('stok', (int) $loan->qty);
+            }
+        }
 
         return redirect()->route('peminjaman-produk.index')->with('success', 'Status peminjaman diubah menjadi Potongan Gaji.');
     }
@@ -235,18 +270,34 @@ class ProductLoanController extends Controller
     public function setDikembalikan($id)
     {
         $loan = $this->baseQuery()->findOrFail($id);
+        $wasOut = $loan->status !== 'Dikembalikan';
         $loan->status = 'Dikembalikan';
         if (empty($loan->tanggal_kembali)) {
             $loan->tanggal_kembali = now()->format('Y-m-d');
         }
         $loan->save();
 
-        return redirect()->route('peminjaman-produk.index')->with('success', 'Status peminjaman diubah menjadi Dikembalikan.');
+        // Kembalikan stok produk
+        if ($wasOut && $loan->products_id) {
+            $product = Product::find($loan->products_id);
+            if ($product) {
+                $product->increment('stok', (int) $loan->qty);
+            }
+        }
+
+        return redirect()->route('peminjaman-produk.index')->with('success', 'Produk ditandai sudah dikembalikan dan stok telah bertambah kembali.');
     }
 
     public function destroy($id)
     {
         $loan = $this->baseQuery()->findOrFail($id);
+        // Jika masih Dipinjam / Potongan Gaji, kembalikan stok produk saat dihapus
+        if ($loan->status !== 'Dikembalikan' && $loan->products_id) {
+            $product = Product::find($loan->products_id);
+            if ($product) {
+                $product->increment('stok', (int) $loan->qty);
+            }
+        }
         $loan->delete();
 
         return redirect()->route('peminjaman-produk.index')->with('success', 'Data peminjaman produk berhasil dihapus.');
