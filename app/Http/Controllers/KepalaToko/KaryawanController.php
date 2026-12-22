@@ -720,6 +720,27 @@ class KaryawanController extends Controller
             $potongan_tidak_absen = $jumlah_hari_tidak_absen * $nominal_potongan_per_hari;
         }
 
+        // Potongan Peminjaman Produk (status = Potongan Gaji, mendukung multi-cabang)
+        $pinjamanProduk = collect();
+        $totalPinjamanProduk = 0;
+        if (\Illuminate\Support\Facades\Schema::hasTable('product_loans')) {
+            $pinjamanProduk = \App\Models\ProductLoan::where('status', 'Potongan Gaji')
+                ->where(function ($q) use ($relatedWorkerIds, $user) {
+                    $q->whereIn('workers_id', $relatedWorkerIds);
+                    if ($user) {
+                        $q->orWhere('user_id', $user->id);
+                    }
+                })
+                ->whereDate('tanggal_pinjam', '>=', $start_date)
+                ->whereDate('tanggal_pinjam', '<=', $end_date)
+                ->where(function ($q) use ($assignedCabangIds) {
+                    $q->whereIn('cabang_id', $assignedCabangIds)
+                      ->orWhereNull('cabang_id');
+                })
+                ->get();
+            $totalPinjamanProduk = $pinjamanProduk->sum('total_harga');
+        }
+
         $pdf = PDF::loadView('pages.kepalatoko.karyawan.cetak', [
             'overtime' => $overtime,
             'izin' => $izin,
@@ -744,6 +765,8 @@ class KaryawanController extends Controller
             'jumlah_hari_tidak_absen' => $jumlah_hari_tidak_absen,
             'nominal_potongan_per_hari' => $nominal_potongan_per_hari,
             'potongan_tidak_absen' => $potongan_tidak_absen,
+            'pinjamanProduk' => $pinjamanProduk,
+            'totalPinjamanProduk' => $totalPinjamanProduk,
         ]);
 
         $filename = 'Slip Gaji ' . $namaKaryawan . ' ' . '(' . $namaBulanFile . ')' . '.pdf';

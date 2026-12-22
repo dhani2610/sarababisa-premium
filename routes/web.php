@@ -320,6 +320,16 @@ Route::post('/set-cabang', function () {
     return back();
 })->name('set.cabang');
 
+Route::middleware(['auth'])->group(function () {
+    Route::get('/peminjaman-produk', [\App\Http\Controllers\ProductLoanController::class, 'index'])->name('peminjaman-produk.index');
+    Route::get('/peminjaman-produk/data', [\App\Http\Controllers\ProductLoanController::class, 'getData'])->name('peminjaman-produk.data');
+    Route::post('/peminjaman-produk', [\App\Http\Controllers\ProductLoanController::class, 'store'])->name('peminjaman-produk.store');
+    Route::put('/peminjaman-produk/{id}', [\App\Http\Controllers\ProductLoanController::class, 'update'])->name('peminjaman-produk.update');
+    Route::post('/peminjaman-produk/{id}/potongan-gaji', [\App\Http\Controllers\ProductLoanController::class, 'setPotonganGaji'])->name('peminjaman-produk.potongan-gaji');
+    Route::post('/peminjaman-produk/{id}/dikembalikan', [\App\Http\Controllers\ProductLoanController::class, 'setDikembalikan'])->name('peminjaman-produk.dikembalikan');
+    Route::delete('/peminjaman-produk/{id}', [\App\Http\Controllers\ProductLoanController::class, 'destroy'])->name('peminjaman-produk.destroy');
+});
+
 Route::post('/change-cabang', function () {
     $id = request('cabang_id');
 

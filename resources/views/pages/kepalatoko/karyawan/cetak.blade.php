@@ -191,6 +191,12 @@
             <td class="text-right">Rp. {{ number_format($item->biaya_teknisi) }}</td>
             </tr>
             @endforeach
+            @foreach (($pinjamanProduk ?? []) as $loan)
+            <tr>
+            <td>Pinjaman Produk: {{ $loan->product_name }} ({{ $loan->qty }}x){{ !empty($loan->cabang_id) ? ' (Cabang '.getCabangName($loan->cabang_id).')' : '' }}</td>
+            <td class="text-right">Rp. {{ number_format($loan->total_harga) }}</td>
+            </tr>
+            @endforeach
         </tbody>
     </table>
 
@@ -235,7 +241,7 @@
         <thead>
             <tr>
             <th scope="col">Total Pengurangan</th>
-            <th scope="col" class="text-right text-danger">Rp. {{ number_format($totalkasbon + $totalinsiden +  $totalPotonganServis->sum('nominal') + $izin + $potongan_telat + ($potongan_tidak_absen ?? 0)) }}</th>
+            <th scope="col" class="text-right text-danger">Rp. {{ number_format($totalkasbon + $totalinsiden +  $totalPotonganServis->sum('nominal') + $izin + $potongan_telat + ($potongan_tidak_absen ?? 0) + ($totalPinjamanProduk ?? 0)) }}</th>
             </tr>
         </thead>
     </table>
@@ -257,7 +263,8 @@
                     $totalPotonganServis->sum('nominal') -
                     $izin -
                     $potongan_telat -
-                    ($potongan_tidak_absen ?? 0)
+                    ($potongan_tidak_absen ?? 0) -
+                    ($totalPinjamanProduk ?? 0)
                 ) }}
             </th>
             </tr>
@@ -266,7 +273,7 @@
 
     <div class="text-center">
         @php
-            $angka = $nominalGajiPokok + (int)$items->absen + (int)$items->bpjs + $bonus + $bonusTarget + $overtime - $totalkasbon - $totalinsiden - $totalPotonganServis->sum('nominal') - $izin - $potongan_telat - ($potongan_tidak_absen ?? 0);
+            $angka = $nominalGajiPokok + (int)$items->absen + (int)$items->bpjs + $bonus + $bonusTarget + $overtime - $totalkasbon - $totalinsiden - $totalPotonganServis->sum('nominal') - $izin - $potongan_telat - ($potongan_tidak_absen ?? 0) - ($totalPinjamanProduk ?? 0);
         @endphp
         <span class="badge badge-light px-4 py-3">
             <p class="text-capitalize mb-0">

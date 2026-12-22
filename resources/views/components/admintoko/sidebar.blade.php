@@ -276,6 +276,18 @@
                         </a>
                     </li>
 
+                    <li class="px-3 py-2 rounded-sm mb-0.5 last:mb-0 @if(Route::is('peminjaman-produk.*')){{ 'bg-slate-900' }}@endif">
+                        <a class="block text-slate-200 hover:text-white truncate transition duration-150 @if(Route::is('peminjaman-produk.*')){{ 'hover:text-slate-200' }}@endif" href="{{ route('peminjaman-produk.index') }}">
+                            <div class="flex items-center">
+                                <svg class="shrink-0 h-6 w-6" viewBox="0 0 24 24">
+                                    <path class="fill-current @if(Route::is('peminjaman-produk.*')){{ 'text-indigo-500' }}@else{{ 'text-slate-600' }}@endif" d="M13 15l11-7L11.504.136a1 1 0 00-1.019.007L0 7l13 8z" />
+                                    <path class="fill-current @if(Route::is('peminjaman-produk.*')){{ 'text-indigo-300' }}@else{{ 'text-slate-400' }}@endif" d="M13 15L0 7v9c0 .355.189.685.496.864L13 24v-9z" />
+                                </svg>
+                                <span class="text-sm font-medium ml-3 lg:opacity-0 lg:sidebar-expanded:opacity-100 2xl:opacity-100 duration-200">Peminjaman Produk</span>
+                            </div>
+                        </a>
+                    </li>
+
                     <li class="px-3 py-2 rounded-sm mb-0.5 last:mb-0 @if(in_array(Request::segment(1), ['pengeluaran.index'])){{ 'bg-slate-900' }}@endif">
                         <a class="block text-slate-200 hover:text-white truncate transition duration-150 @if(in_array(Request::segment(1), ['pengeluaran.index'])){{ 'hover:text-slate-200' }}@endif" href="{{ route('pengeluaran.index') }}">
                             <div class="flex items-center">
