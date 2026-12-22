@@ -42,21 +42,21 @@
         @endif
 
         <!-- Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+        <div class="grid grid-cols-12 gap-4 mb-6">
+            <div class="col-span-full sm:col-span-6 xl:col-span-3 bg-white rounded-lg shadow-sm border border-slate-200 p-4">
                 <div class="text-xs font-semibold uppercase text-slate-400">Total Peminjaman</div>
                 <div class="text-2xl font-bold text-slate-800 mt-1">{{ $summary['total_item'] }} <span class="text-sm font-normal text-slate-500">Item</span></div>
             </div>
-            <div class="bg-white rounded-lg shadow-sm border border-amber-200 p-4">
+            <div class="col-span-full sm:col-span-6 xl:col-span-3 bg-white rounded-lg shadow-sm border border-amber-200 p-4">
                 <div class="text-xs font-semibold uppercase text-amber-500">Sedang Dipinjam</div>
                 <div class="text-2xl font-bold text-amber-600 mt-1">{{ $summary['dipinjam_count'] }} <span class="text-sm font-normal text-slate-500">Item</span></div>
             </div>
-            <div class="bg-white rounded-lg shadow-sm border border-rose-200 p-4">
+            <div class="col-span-full sm:col-span-6 xl:col-span-3 bg-white rounded-lg shadow-sm border border-rose-200 p-4">
                 <div class="text-xs font-semibold uppercase text-rose-500">Potongan Gaji</div>
                 <div class="text-2xl font-bold text-rose-600 mt-1">{{ $summary['potongan_count'] }} <span class="text-sm font-normal text-slate-500">Item</span></div>
                 <div class="text-xs text-rose-500 mt-0.5">Rp. {{ number_format($summary['total_potongan'], 0, ',', '.') }}</div>
             </div>
-            <div class="bg-white rounded-lg shadow-sm border border-indigo-200 p-4">
+            <div class="col-span-full sm:col-span-6 xl:col-span-3 bg-white rounded-lg shadow-sm border border-indigo-200 p-4">
                 <div class="text-xs font-semibold uppercase text-indigo-500">Total Biaya Aktif</div>
                 <div class="text-2xl font-bold text-indigo-600 mt-1">Rp. {{ number_format($summary['total_biaya'], 0, ',', '.') }}</div>
                 <div class="text-xs text-slate-400 mt-0.5">Dikembalikan: {{ $summary['dikembalikan_count'] }} item</div>

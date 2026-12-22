@@ -2,9 +2,9 @@
     <h3 class="text-xl leading-snug text-slate-800 font-bold mb-1">Akses Edit Transaksi</h3>
     <div class="text-sm text-slate-600">Atur role mana saja yang diperbolehkan mengedit transaksi yang sudah lewat tanggal transaksi.</div>
 
-    <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div class="mt-4 grid grid-cols-12 gap-3">
         <!-- Admin Toko -->
-        <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
+        <div class="col-span-full sm:col-span-4 flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
             <div>
                 <div class="text-sm font-semibold text-slate-800">Admin Toko</div>
                 <div class="text-xs text-slate-500">{{ $is_edit_transaksi_admin ? 'Aktif' : 'Tidak Aktif' }}</div>
@@ -19,7 +19,7 @@
         </div>
 
         <!-- Teknisi -->
-        <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
+        <div class="col-span-full sm:col-span-4 flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
             <div>
                 <div class="text-sm font-semibold text-slate-800">Teknisi</div>
                 <div class="text-xs text-slate-500">{{ $is_edit_transaksi_teknisi ? 'Aktif' : 'Tidak Aktif' }}</div>
@@ -34,7 +34,7 @@
         </div>
 
         <!-- Sales -->
-        <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
+        <div class="col-span-full sm:col-span-4 flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
             <div>
                 <div class="text-sm font-semibold text-slate-800">Sales</div>
                 <div class="text-xs text-slate-500">{{ $is_edit_transaksi_sales ? 'Aktif' : 'Tidak Aktif' }}</div>
