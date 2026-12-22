@@ -537,21 +537,28 @@
                 const existingData = @json($teknisiServis ?? []);
                 let groupCounter = 0;
 
+                const ALL_TIPE_OPTIONS = [
+                    { value: 'Hardware', label: 'Hardware & interface (bonus persen)' },
+                    { value: 'Interface Persentase', label: 'Interface Persentase' },
+                    { value: 'Interface Leveling', label: 'Interface (bonus pertipe leveling)' },
+                    { value: 'Interface', label: 'Interface (bonus pertipe tetap)' },
+                ];
+
                 function updateTipeBagiHasilOptions($group, preferredValue) {
                     const $userOpt = $group.find('.selectUser option:selected');
                     const $typeSelect = $group.find('.selectType');
                     const currentVal = preferredValue !== undefined ? preferredValue : $typeSelect.val();
 
                     if (!$userOpt.length || !$userOpt.val()) {
-                        $typeSelect.find('option').prop('disabled', false).show();
+                        $typeSelect.html('<option value="">Pilih Teknisi Terlebih Dahulu</option>').val('');
                         return;
                     }
 
-                    const hasHardware = String($userOpt.data('has-hardware')) === '1';
-                    const hasInterfacePersen = String($userOpt.data('has-interface-persen')) === '1';
-                    const hasLeveling = String($userOpt.data('has-leveling')) === '1';
+                    const hasHardware = String($userOpt.attr('data-has-hardware')) === '1';
+                    const hasInterfacePersen = String($userOpt.attr('data-has-interface-persen')) === '1';
+                    const hasLeveling = String($userOpt.attr('data-has-leveling')) === '1';
 
-                    const allowed = [];
+                    let allowed = [];
                     if (hasHardware) allowed.push('Hardware');
                     if (hasInterfacePersen) allowed.push('Interface Persentase');
                     if (hasLeveling) {
@@ -559,23 +566,22 @@
                         allowed.push('Interface');
                     }
 
-                    if (allowed.length > 0) {
-                        $typeSelect.find('option').each(function() {
-                            const v = $(this).val();
-                            if (v === '' || allowed.includes(v)) {
-                                $(this).prop('disabled', false).show();
-                            } else {
-                                $(this).prop('disabled', true).hide();
-                            }
-                        });
-                        if (currentVal && allowed.includes(currentVal)) {
-                            $typeSelect.val(currentVal);
-                        } else {
-                            $typeSelect.val(allowed[0]);
+                    if (allowed.length === 0) {
+                        allowed = ALL_TIPE_OPTIONS.map(o => o.value);
+                    }
+
+                    let html = '<option value="">Pilih Tipe</option>';
+                    ALL_TIPE_OPTIONS.forEach(function(opt) {
+                        if (allowed.includes(opt.value)) {
+                            html += `<option value="${opt.value}">${opt.label}</option>`;
                         }
+                    });
+                    $typeSelect.html(html);
+
+                    if (currentVal && allowed.includes(currentVal)) {
+                        $typeSelect.val(currentVal);
                     } else {
-                        $typeSelect.find('option').prop('disabled', false).show();
-                        if (currentVal) $typeSelect.val(currentVal);
+                        $typeSelect.val(allowed[0]);
                     }
                 }
 
@@ -660,7 +666,7 @@
                             <h3 class="font-bold text-indigo-800 mb-2">Data Teknisi</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div><label class="block text-sm font-medium mb-1">Nama Teknisi <span class="text-rose-500">*</span></label><select name="teknisi[${currentGroupIndex}][user_id]" class="form-select text-sm py-1 w-full selectUser">${teknisiOptions}</select></div>
-                                <div><label class="block text-sm font-medium mb-1">Tipe Bagi Hasil <span class="text-rose-500">*</span></label><select name="teknisi[${currentGroupIndex}][tipe]" class="form-select text-sm py-1 w-full selectType" ><option selected value="">Pilih Tipe</option><option value="Interface">Interface (bonus pertipe tetap)</option><option value="Interface Leveling">Interface (bonus pertipe leveling)</option><option value="Interface Persentase">Interface Persentase</option><option value="Hardware">Hardware & interface (bonus persen)</option></select></div>
+                                <div><label class="block text-sm font-medium mb-1">Tipe Bagi Hasil <span class="text-rose-500">*</span></label><select name="teknisi[${currentGroupIndex}][tipe]" class="form-select text-sm py-1 w-full selectType" ><option selected value="">Pilih Teknisi Terlebih Dahulu</option></select></div>
                             </div>
                         </div>
                         <div class="actions-list-container space-y-3"></div>
